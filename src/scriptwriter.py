@@ -1,4 +1,5 @@
 import json
+import time
 import os
 from pathlib import Path
 
@@ -10,6 +11,7 @@ load_dotenv()
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 MODEL = "gemini-3.8-flash"
+MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash"]
 
 PROMPT = """You are writing the narration for a 9-minute true-crime documentary
 for YouTube. Write about 1,350 words of spoken narration.
@@ -31,11 +33,23 @@ Source text:
 
 
 def write_script(story):
-    resp = client.models.generate_content(
-        model=MODEL,
-        contents=PROMPT.format(title=story["title"], text=story["text"][:30000]),
-        config=types.GenerateContentConfig(max_output_tokens=8000),
-    )
+    contents = PROMPT.format(title=story["title"], text=story["text"][:30000])
+    resp = None
+    for attempt in range(8):
+        model = MODELS[min(attempt // 2, len(MODELS) - 1)]
+        try:
+            resp = client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=types.GenerateContentConfig(max_output_tokens=8000),
+            )
+            break
+        except Exception as e:
+            wait = min(15 * (attempt + 1), 90)
+            print(f"  {model} failed ({str(e)[:80]}), retrying in {wait}s...", flush=True)
+            time.sleep(wait)
+    if resp is None:
+        raise SystemExit("All Gemini models were unavailable. Try again later.")
     script = resp.text.strip()
     Path("output/script.txt").write_text(script)
     return script
