@@ -38,6 +38,18 @@ def get_text(title):
     return page.get("extract", "")
 
 
+def count_images(title):
+    bad = ("icon", "logo", "flag", "symbol", "question_book", "commons-", "disambig", "edit-")
+    params = {"action": "query", "format": "json", "titles": title,
+              "prop": "images", "imlimit": 50}
+    r = requests.get(API, params=params, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    page = next(iter(r.json()["query"]["pages"].values()))
+    files = [i["title"].lower() for i in page.get("images", [])]
+    return len([f for f in files
+                if f.endswith((".jpg", ".jpeg", ".png")) and not any(b in f for b in bad)])
+
+
 def load_used():
     return json.loads(USED_FILE.read_text()) if USED_FILE.exists() else []
 
@@ -51,7 +63,9 @@ def fetch_story():
 
     for title in candidates:
         text = get_text(title)
-        if len(text) < 3000:
+        if len(text) < 6000:
+            continue
+        if count_images(title) < 4:
             continue
         story = {
             "title": title,
