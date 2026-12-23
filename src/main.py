@@ -8,6 +8,7 @@ STEPS = [
     ("Writing the script", "src/scriptwriter.py"),
     ("Narrating", "src/voice_edge.py"),
     ("Building the video", "src/video.py"),
+    ("Making the thumbnail", "src/thumbnail.py"),
 ]
 
 
@@ -39,6 +40,7 @@ def write_metadata():
         "description": desc[:4900],
         "tags": ["true crime", "documentary", "crime story", "cold case"],
         "video": "output/video.mp4",
+        "thumbnail": "output/thumbnail.jpg",
     }
     Path("output/metadata.json").write_text(json.dumps(meta, indent=2))
     print("\nTitle:", title)

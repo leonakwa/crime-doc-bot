@@ -223,3 +223,8 @@ __marimo__/
 .streamlit/secrets.toml
 .env
 output/
+.env
+output/
+client_secret.json
+token.json
+venv/
