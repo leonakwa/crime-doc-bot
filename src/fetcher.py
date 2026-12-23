@@ -6,7 +6,7 @@ import requests
 
 API = "https://en.wikipedia.org/w/api.php"
 HEADERS = {"User-Agent": "crime-doc-bot/0.1 (personal project)"}
-USED_FILE = Path("output/used.json")
+USED_FILE = Path("data/used.json")
 OUT_FILE = Path("output/story.json")
 
 CATEGORIES = [
@@ -73,6 +73,7 @@ def fetch_story():
             "source": "https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
         }
         Path("output").mkdir(exist_ok=True)
+        USED_FILE.parent.mkdir(exist_ok=True)
         OUT_FILE.write_text(json.dumps(story, indent=2))
         USED_FILE.write_text(json.dumps(used + [title]))
         return story

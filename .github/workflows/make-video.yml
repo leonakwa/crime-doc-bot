@@ -1,0 +1,52 @@
+name: Make video
+
+on:
+  workflow_dispatch:
+  # To run daily, remove the # from the next 2 lines:
+  # schedule:
+  #   - cron: "0 8 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Make the video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python src/main.py
+
+      - name: Remember the case we used
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/used.json
+          git commit -m "Update used cases" || echo "nothing to commit"
+          git push
+
+      - name: Save results
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: |
+            output/video.mp4
+            output/thumbnail.jpg
+            output/metadata.json
+            output/script.txt
+          retention-days: 7
