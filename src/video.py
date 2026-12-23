@@ -11,7 +11,7 @@ from PIL import Image
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 WIKI = "https://en.wikipedia.org/w/api.php"
-HEADERS = {"User-Agent": "crime-doc-bot/0.1 (personal project)"}
+HEADERS = {"User-Agent": "crime-doc-bot/0.1 (https://github.com/leonakwa/crime-doc-bot)"}
 IMG_DIR = Path("output/images")
 CLIP_DIR = Path("output/clips")
 SEG = 10

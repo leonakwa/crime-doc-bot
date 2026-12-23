@@ -1,11 +1,12 @@
 import json
+import time
 import random
 from pathlib import Path
 
 import requests
 
 API = "https://en.wikipedia.org/w/api.php"
-HEADERS = {"User-Agent": "crime-doc-bot/0.1 (personal project)"}
+HEADERS = {"User-Agent": "crime-doc-bot/0.1 (https://github.com/leonakwa/crime-doc-bot)"}
 USED_FILE = Path("data/used.json")
 OUT_FILE = Path("output/story.json")
 
@@ -17,12 +18,29 @@ CATEGORIES = [
 ]
 
 
+def wiki_get(params):
+    r = None
+    for attempt in range(6):
+        r = requests.get(API, params=params, headers=HEADERS, timeout=30)
+        if r.status_code in (429, 500, 502, 503, 504):
+            try:
+                wait = int(r.headers.get("Retry-After", ""))
+            except ValueError:
+                wait = 5 * (attempt + 1)
+            print(f"  Wikipedia busy ({r.status_code}), waiting {min(wait, 60)}s...", flush=True)
+            time.sleep(min(wait, 60))
+            continue
+        time.sleep(0.3)
+        return r
+    return r
+
+
 def get_members(category):
     params = {
         "action": "query", "format": "json", "list": "categorymembers",
         "cmtitle": category, "cmlimit": 200, "cmnamespace": 0,
     }
-    r = requests.get(API, params=params, headers=HEADERS, timeout=30)
+    r = wiki_get(params)
     r.raise_for_status()
     return [m["title"] for m in r.json()["query"]["categorymembers"]]
 
@@ -32,7 +50,7 @@ def get_text(title):
         "action": "query", "format": "json", "prop": "extracts",
         "explaintext": 1, "titles": title,
     }
-    r = requests.get(API, params=params, headers=HEADERS, timeout=30)
+    r = wiki_get(params)
     r.raise_for_status()
     page = next(iter(r.json()["query"]["pages"].values()))
     return page.get("extract", "")
@@ -42,7 +60,7 @@ def count_images(title):
     bad = ("icon", "logo", "flag", "symbol", "question_book", "commons-", "disambig", "edit-")
     params = {"action": "query", "format": "json", "titles": title,
               "prop": "images", "imlimit": 50}
-    r = requests.get(API, params=params, headers=HEADERS, timeout=30)
+    r = wiki_get(params)
     r.raise_for_status()
     page = next(iter(r.json()["query"]["pages"].values()))
     files = [i["title"].lower() for i in page.get("images", [])]

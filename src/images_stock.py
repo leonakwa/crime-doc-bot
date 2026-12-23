@@ -8,7 +8,7 @@ import requests
 
 STOCK_DIR = Path("output/stock")
 POOL = 48
-HEADERS = {"User-Agent": "crime-doc-bot/0.1 (personal project)"}
+HEADERS = {"User-Agent": "crime-doc-bot/0.1 (https://github.com/leonakwa/crime-doc-bot)"}
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE = "https://api.openverse.org/v1/images/"
 QUERIES = [

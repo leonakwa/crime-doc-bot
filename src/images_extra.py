@@ -5,7 +5,7 @@ import requests
 
 WIKI = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE = "https://api.openverse.org/v1/images/"
-HEADERS = {"User-Agent": "crime-doc-bot/0.1 (personal project)"}
+HEADERS = {"User-Agent": "crime-doc-bot/0.1 (https://github.com/leonakwa/crime-doc-bot)"}
 IMG_DIR = Path("output/images")
 OK_LICENSES = {"cc0", "pdm", "by", "by-sa"}
 BAD = ("icon", "logo", "flag", "symbol", "svg", "map of")
