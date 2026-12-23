@@ -120,6 +120,9 @@ def fetch_stock(count=30):
             time.sleep(1)
 
     names = [n for n in meta if (STOCK_DIR / n).exists()]
-    random.shuffle(names)
+    names.sort()
+    sp = Path("output/story.json")
+    seed = json.loads(sp.read_text())["title"] if sp.exists() else "default"
+    random.Random(seed).shuffle(names)
     names = names[:count]
     return [STOCK_DIR / n for n in names], [meta[n] for n in names]

@@ -176,11 +176,11 @@ def build(test=False):
            "-map", "0:v", "-map", "1:a"]
     if vf:
         print("Burning subtitles (this takes a while)...", flush=True)
-        cmd += ["-vf", vf, "-c:v", "libx264", "-preset", "ultrafast",
-                "-crf", "23", "-threads", "2"]
+        cmd += ["-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "28", "-threads", "2", "-movflags", "+faststart"]
     else:
         cmd += ["-c:v", "copy"]
-    cmd += ["-c:a", "aac", "-t", str(total), final]
+    cmd += ["-c:a", "aac", "-b:a", "128k", "-t", str(total), final]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         raise SystemExit("ffmpeg failed:\n" + res.stderr[-800:])
